@@ -86,3 +86,8 @@ test('M8: ícones maskable com área de segurança presentes na raiz e no APK e 
 test('M9: script CSP referencia o comando real (sem npm run)', () => {
   assert.ok(!ler('scripts/atualizar-csp.mjs').includes('npm run'));
 });
+
+test('M10: linha de DOI do README bem formatada (espaço antes do separador final)', () => {
+  assert.match(ler('README.md'), /\| \*\*DOI\*\* \| 10\.5281\/zenodo\.\d+ \|/);
+  assert.match(ler('README.en.md'), /\| \*\*DOI\*\* \| \*10\.5281\/zenodo\.\d+\* \|/);
+});
