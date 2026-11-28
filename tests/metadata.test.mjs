@@ -26,8 +26,9 @@ test('M2: versionCode e versionName do APK constam nos READMEs e no User-Agent',
   const marca = `versionCode ${versionCode} / versionName ${versionName}`;
   assert.ok(ler('README.md').includes(marca));
   assert.ok(ler('README.en.md').includes(marca));
-  assert.ok(ler('app/src/main/java/br/com/combustivel/hondacity/MainActivity.java')
-    .includes(`CalculadoraCombustivelAPK/${versionName}`));
+  const activity = ler('app/src/main/java/br/com/combustivel/hondacity/MainActivity.java');
+  assert.ok(activity.includes('versaoApp()'), 'User-Agent deve ler a versão do pacote');
+  assert.ok(!/CalculadoraCombustivelAPK\/\d/.test(activity), 'versão não pode estar fixa no código');
 });
 
 test('M3: licença MIT consistente e sem marcadores de modelo', () => {
@@ -67,4 +68,21 @@ test('M7: DOI conceitual idêntico em CITATION.cff, READMEs e bibtex', () => {
   assert.ok(ocorrencias.length >= 5);
   ocorrencias.forEach((d) => assert.equal(d, doi));
   assert.equal(cff.match(/doi: "(10[^"]+)"/)[1], doi);
+});
+
+test('M8: ícones maskable com área de segurança presentes na raiz e no APK e referenciados no manifesto', () => {
+  const man = JSON.parse(ler('manifest.json'));
+  const maskable = man.icons.filter((i) => i.purpose === 'maskable').map((i) => i.src);
+  assert.deepEqual(maskable.sort(), ['icon-maskable-192.png', 'icon-maskable-512.png']);
+  for (const f of maskable) {
+    assert.ok(fs.existsSync(path.join(ROOT, f)), `ausente na raiz: ${f}`);
+    assert.ok(fs.existsSync(path.join(ROOT, 'app/src/main/assets/www', f)), `ausente no APK: ${f}`);
+  }
+  const sw = ler('service-worker.js');
+  assert.ok(sw.includes("'./icon-maskable-512.png'"));
+  assert.ok(sw.includes("'combustivel-v5'"));
+});
+
+test('M9: script CSP referencia o comando real (sem npm run)', () => {
+  assert.ok(!ler('scripts/atualizar-csp.mjs').includes('npm run'));
 });

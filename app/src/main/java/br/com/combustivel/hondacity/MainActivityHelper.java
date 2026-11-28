@@ -34,7 +34,9 @@ final class MainActivityHelper {
 
     static boolean isLocalAssetOrAbout(String url, String scheme) {
         if (url != null && url.startsWith(LOCAL_ASSET_PREFIX)) {
-            return true;
+            String minusculo = url.toLowerCase(Locale.ROOT);
+            return !minusculo.contains("..") && !minusculo.contains("%2e") && !minusculo.contains("%5c")
+                && !minusculo.contains("\\");
         }
         return "about".equalsIgnoreCase(scheme);
     }

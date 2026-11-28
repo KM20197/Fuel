@@ -1,5 +1,5 @@
 // Atualiza o hash SHA-256 do script inline na CSP de index.html.
-// Executar após qualquer alteração no bloco <script> (npm run csp). O teste "CSP" falha se o hash estiver desatualizado.
+// Executar após qualquer alteração no bloco <script> (node scripts/atualizar-csp.mjs). O teste "CSP" falha se o hash estiver desatualizado.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
