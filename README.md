@@ -1,6 +1,6 @@
 # Fuel — Calculadora de Combustível com histórico de abastecimentos
 
-<img width="193" height="20" alt="image" src="https://github.com/user-attachments/assets/4f120d1e-a290-40e4-bb92-da011e34560c" />
+https://zenodo.org/badge/DOI/10.5281/zenodo.22918208.svg
 
 
 **Sistema computacional para estimativa e comparação do custo operacional de combustíveis a partir de histórico de abastecimentos, condições de uso e preços efetivos parametrizados.**
