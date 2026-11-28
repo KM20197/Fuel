@@ -79,7 +79,6 @@ public class MainActivity extends Activity {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        settings.setDatabaseEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setAllowFileAccessFromFileURLs(false);
@@ -90,7 +89,7 @@ public class MainActivity extends Activity {
         settings.setDisplayZoomControls(false);
         settings.setMediaPlaybackRequiresUserGesture(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        settings.setUserAgentString(settings.getUserAgentString() + " CalculadoraCombustivelAPK/3.1.1");
+        settings.setUserAgentString(settings.getUserAgentString() + " CalculadoraCombustivelAPK/" + versaoApp());
 
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
         webView.setWebViewClient(new LocalOnlyWebViewClient());
@@ -103,6 +102,29 @@ public class MainActivity extends Activity {
 
         if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
             webView.loadUrl(LOCAL_START_URL);
+        }
+    }
+
+    private String versaoApp() {
+        try {
+            String v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            return v == null ? "desconhecida" : v;
+        } catch (android.content.pm.PackageManager.NameNotFoundException error) {
+            return "desconhecida";
+        }
+    }
+
+    /** Cria o arquivo temporário com o conteúdo; retorna null em caso de falha. Não deve rodar na thread principal. */
+    private static File criarArquivoExportacao(File diretorio, String conteudo) {
+        try {
+            File arquivo = File.createTempFile("fuel_export_", ".tmp", diretorio);
+            try (OutputStream out = new FileOutputStream(arquivo)) {
+                out.write(conteudo.getBytes(StandardCharsets.UTF_8));
+                out.flush();
+            }
+            return arquivo;
+        } catch (IOException error) {
+            return null;
         }
     }
 
@@ -341,40 +363,36 @@ public class MainActivity extends Activity {
             final String resolvedMime = (mimeType == null || mimeType.trim().isEmpty()) ? "text/csv" : mimeType.trim();
             final String resolvedName = MainActivityHelper.safeFileName(fileName, resolvedMime);
             final String content = text == null ? "" : text;
+            final File cacheDir = getCacheDir();
 
-            runOnUiThread(() -> {
-                deleteTempFile(pendingCachePath);
-                File tempFile;
-                try {
-                    tempFile = File.createTempFile("fuel_export_", ".tmp", getCacheDir());
-                    try (OutputStream out = new FileOutputStream(tempFile)) {
-                        out.write(content.getBytes(StandardCharsets.UTF_8));
-                        out.flush();
+            ioExecutor.execute(() -> {
+                final File arquivo = criarArquivoExportacao(cacheDir, content);
+                runOnUiThread(() -> {
+                    if (arquivo == null) {
+                        clearPendingExportMetadata();
+                        Toast.makeText(MainActivity.this, "Não foi possível preparar o arquivo para salvar.", Toast.LENGTH_LONG).show();
+                        notifySaveResult(safeReqId, false, false);
+                        return;
                     }
-                } catch (IOException error) {
-                    clearPendingExportMetadata();
-                    Toast.makeText(MainActivity.this, "Não foi possível preparar o arquivo para salvar.", Toast.LENGTH_LONG).show();
-                    notifySaveResult(safeReqId, false, false);
-                    return;
-                }
-
-                pendingRequestId = safeReqId;
-                pendingMimeType = resolvedMime;
-                pendingFileName = resolvedName;
-                pendingCachePath = tempFile.getAbsolutePath();
-
-                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType(resolvedMime);
-                intent.putExtra(Intent.EXTRA_TITLE, resolvedName);
-                try {
-                    startActivityForResult(intent, REQUEST_SAVE_CSV);
-                } catch (ActivityNotFoundException error) {
                     deleteTempFile(pendingCachePath);
-                    clearPendingExportMetadata();
-                    Toast.makeText(MainActivity.this, "Nenhum local disponível para salvar o arquivo.", Toast.LENGTH_LONG).show();
-                    notifySaveResult(safeReqId, false, false);
-                }
+                    pendingRequestId = safeReqId;
+                    pendingMimeType = resolvedMime;
+                    pendingFileName = resolvedName;
+                    pendingCachePath = arquivo.getAbsolutePath();
+
+                    Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType(resolvedMime);
+                    intent.putExtra(Intent.EXTRA_TITLE, resolvedName);
+                    try {
+                        startActivityForResult(intent, REQUEST_SAVE_CSV);
+                    } catch (ActivityNotFoundException error) {
+                        deleteTempFile(pendingCachePath);
+                        clearPendingExportMetadata();
+                        Toast.makeText(MainActivity.this, "Nenhum local disponível para salvar o arquivo.", Toast.LENGTH_LONG).show();
+                        notifySaveResult(safeReqId, false, false);
+                    }
+                });
             });
         }
     }

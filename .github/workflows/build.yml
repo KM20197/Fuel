@@ -33,7 +33,7 @@ jobs:
 
       - name: Verificar cópias duplicadas do PWA (raiz e APK)
         run: |
-          for f in index.html manifest.json service-worker.js icon-192.png icon-512.png; do
+          for f in index.html manifest.json service-worker.js icon-192.png icon-512.png icon-maskable-192.png icon-maskable-512.png; do
             cmp "$f" "app/src/main/assets/www/$f"
           done
 

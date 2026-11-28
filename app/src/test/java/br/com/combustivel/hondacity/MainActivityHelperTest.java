@@ -41,4 +41,13 @@ public class MainActivityHelperTest {
         assertFalse(MainActivityHelper.isAllowedExternalScheme("javascript"));
         assertFalse(MainActivityHelper.isAllowedExternalScheme(null));
     }
+
+    @Test
+    public void isLocalAssetOrAbout_rejeitaTravessiaDeDiretorio() {
+        assertFalse(MainActivityHelper.isLocalAssetOrAbout("file:///android_asset/www/../../secret.txt", "file"));
+        assertFalse(MainActivityHelper.isLocalAssetOrAbout("file:///android_asset/www/%2e%2e/secret.txt", "file"));
+        assertFalse(MainActivityHelper.isLocalAssetOrAbout("file:///android_asset/www/..%5csecret.txt", "file"));
+        assertFalse(MainActivityHelper.isLocalAssetOrAbout("file:///android_asset/www/a\\b.html", "file"));
+        assertTrue(MainActivityHelper.isLocalAssetOrAbout("file:///android_asset/www/index.html", "file"));
+    }
 }
