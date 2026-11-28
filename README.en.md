@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Author** | Ricardo Coutinho Mello (GitHub: [KM20197](https://github.com/KM20197)) |
-| **Version** | 1.2.1 (internal: versionCode 6 / versionName 3.1.1) |
+| **Version** | 1.2.2 (internal: versionCode 7 / versionName 3.1.2) |
 | **License** | [MIT License](https://opensource.org/license/mit) |
 | **Repository** | https://github.com/KM20197/Fuel |
 | **DOI** | *10.5281/zenodo.22918208* |
@@ -65,7 +65,7 @@ Or use the repository's **Android CI** action (artifact `app-debug`).
            cost of fuels using a refuelling history, usage conditions and
            parametrized effective prices},
   year = {2026},
-  version = {1.2.1},
+  version = {1.2.2},
   url = {https://github.com/KM20197/Fuel},
   note = {MIT; Zenodo DOI 10.5281/zenodo.22918208}
 }
