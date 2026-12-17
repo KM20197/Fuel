@@ -1,4 +1,8 @@
 index.html text eol=lf
 app/src/main/assets/www/index.html text eol=lf
+*.html text eol=lf
+*.js text eol=lf
 *.mjs text eol=lf
 tests/*.mjs text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
