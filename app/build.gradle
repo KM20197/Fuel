@@ -45,3 +45,16 @@ android {
 dependencies {
     testImplementation 'junit:junit:4.13.2'
 }
+
+tasks.register('syncWebAssets', Sync) {
+    from(rootProject.projectDir) {
+        include 'index.html', 'manifest.json', 'service-worker.js',
+                'icon-192.png', 'icon-512.png',
+                'icon-maskable-192.png', 'icon-maskable-512.png'
+    }
+    into layout.projectDirectory.dir('src/main/assets/www')
+}
+
+tasks.named('preBuild') {
+    dependsOn 'syncWebAssets'
+}

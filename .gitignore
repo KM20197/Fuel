@@ -24,3 +24,4 @@ captures/
 .vscode/
 .DS_Store
 Thumbs.db
+app/src/main/assets/www/

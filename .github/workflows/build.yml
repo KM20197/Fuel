@@ -31,13 +31,8 @@ jobs:
       - name: Run calculation engine and metadata tests
         run: node --test tests/*.test.mjs
 
-      - name: Verificar cópias duplicadas do PWA (raiz e APK)
-        run: |
-          for f in index.html manifest.json service-worker.js icon-192.png icon-512.png icon-maskable-192.png icon-maskable-512.png; do
-            cmp "$f" "app/src/main/assets/www/$f"
-          done
-
   build:
+    needs: web-tests
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
 
@@ -76,6 +71,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Verificar disponibilidade dos Secrets de assinatura
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         id: assinatura
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -85,9 +81,6 @@ jobs:
         run: |
           if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$KEY_ALIAS" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
             echo "disponivel=true" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event_name }}" = "pull_request" ]; then
-            echo "Secrets indisponíveis neste pull request (ex.: Dependabot); a assinatura do release é ignorada."
-            echo "disponivel=false" >> "$GITHUB_OUTPUT"
           else
             echo "Erro: um ou mais GitHub Secrets obrigatorios estao vazios."
             exit 1

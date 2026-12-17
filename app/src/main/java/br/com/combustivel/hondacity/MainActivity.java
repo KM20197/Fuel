@@ -29,6 +29,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MainActivity extends Activity {
     private static final String LOCAL_START_URL = MainActivityHelper.LOCAL_ASSET_PREFIX + "index.html";
@@ -48,6 +49,7 @@ public class MainActivity extends Activity {
     private String pendingCachePath;
 
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor();
+    private final AtomicBoolean exportInProgress = new AtomicBoolean(false);
     private Object backInvokedCallback;
 
     @Override
@@ -60,6 +62,9 @@ public class MainActivity extends Activity {
             pendingFileName = savedInstanceState.getString(STATE_PENDING_FILE_NAME);
             pendingMimeType = savedInstanceState.getString(STATE_PENDING_MIME);
             pendingCachePath = savedInstanceState.getString(STATE_PENDING_CACHE_PATH);
+            if (pendingCachePath != null) {
+                exportInProgress.set(true);
+            }
         }
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
@@ -216,12 +221,24 @@ public class MainActivity extends Activity {
         }
     }
 
+    private OutputStream openExportOutputStream(Uri uri) throws IOException {
+        try {
+            OutputStream out = getContentResolver().openOutputStream(uri, "wt");
+            if (out != null) {
+                return out;
+            }
+        } catch (IllegalArgumentException | UnsupportedOperationException | IOException ignored) {
+            // Alguns provedores SAF não aceitam a flag "t"; tenta o modo padrão "w".
+        }
+        return getContentResolver().openOutputStream(uri, "w");
+    }
+
     private void writePendingFileAsync(Uri uri, File tempFile, String requestId) {
         ioExecutor.execute(() -> {
             boolean ok = false;
             try (
                 InputStream input = new FileInputStream(tempFile);
-                OutputStream output = getContentResolver().openOutputStream(uri, "w")
+                OutputStream output = openExportOutputStream(uri)
             ) {
                 if (output == null) {
                     throw new IllegalStateException("O destino selecionado não pôde ser aberto.");
@@ -269,6 +286,7 @@ public class MainActivity extends Activity {
         pendingFileName = null;
         pendingMimeType = null;
         pendingCachePath = null;
+        exportInProgress.set(false);
     }
 
     private static void deleteTempFile(String path) {
@@ -360,6 +378,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void saveTextWithId(String requestId, String fileName, String mimeType, String text) {
             final String safeReqId = requestId == null ? "" : requestId.replaceAll("[^A-Za-z0-9_-]", "");
+            if (!exportInProgress.compareAndSet(false, true)) {
+                runOnUiThread(() -> notifySaveResult(safeReqId, false, false));
+                return;
+            }
             final String resolvedMime = (mimeType == null || mimeType.trim().isEmpty()) ? "text/csv" : mimeType.trim();
             final String resolvedName = MainActivityHelper.safeFileName(fileName, resolvedMime);
             final String content = text == null ? "" : text;
@@ -403,7 +425,7 @@ public class MainActivity extends Activity {
             Api33Back.unregister(this, backInvokedCallback);
             backInvokedCallback = null;
         }
-        ioExecutor.shutdownNow();
+        ioExecutor.shutdown();
         if (webView != null) {
             webView.removeJavascriptInterface("AndroidBridge");
             webView.destroy();

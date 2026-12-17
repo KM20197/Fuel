@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 
 const file = path.resolve(import.meta.dirname, '..', 'index.html');
-let html = fs.readFileSync(file, 'utf8');
+let html = fs.readFileSync(file, 'utf8').replace(/\r\n?/g, '\n');
 const m = html.match(/<script>([\s\S]*?)<\/script>/);
 if (!m) throw new Error('Bloco <script> não encontrado.');
 const hash = 'sha256-' + crypto.createHash('sha256').update(m[1], 'utf8').digest('base64');

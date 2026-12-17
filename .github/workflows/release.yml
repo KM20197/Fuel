@@ -5,6 +5,8 @@ on:
     tags:
       - 'v*'
 
+permissions: {}
+
 jobs:
   release:
     runs-on: ubuntu-24.04
@@ -60,7 +62,13 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew assembleRelease
+        run: |
+          for tentativa in 1 2 3; do
+            if ./gradlew assembleRelease; then exit 0; fi
+            echo "Tentativa $tentativa falhou (possível limite de taxa do repositório Maven). Aguardando 90 s."
+            sleep 90
+          done
+          exit 1
 
       - name: Verify APK Signature and Package Assets
         run: |

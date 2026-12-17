@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: file:; script-src 'self' 'sha256-LTQbw3w2yNX7x1lxKHrLf0Ztxq8yczwraRQpFf3AACw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: file:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: file:; script-src 'self' 'sha256-TnYQE6ukmrWOWPorTzVGjgsQPZRxkH0P6iHpuBbgVJ8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: file:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:">
 <title>Calculadora de Combustível</title>
 <meta name="theme-color" content="#0f131a">
 <meta name="description" content="Calculadora de custo por km para gasolina aditivada, gasolina comum, etanol comum e etanol aditivado.">
@@ -142,6 +142,25 @@
   .legend-note{color:var(--text-dim);font-size:12px;margin:0 0 12px;}
   footer.foot{margin-top:24px;color:var(--text-faint);font-size:11px;text-align:center;}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+  /* --- Incrementos analíticos (1.2, 1.3, 2.1, 2.2, 2.3, 2.4, 3) --- */
+  .meta-grid{display:grid;grid-template-columns:1fr;gap:10px;}
+  @media(min-width:600px){.meta-grid{grid-template-columns:1fr 1fr;}}
+  .meta-box{background:var(--bg-panel-2);border:1px solid var(--border-soft);border-radius:var(--radius-sm);padding:12px;}
+  .meta-title{font-size:11.5px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.03em;margin:0 0 6px;}
+  .meta-main{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--text);line-height:1.25;}
+  .meta-sub{font-size:12px;color:var(--text-dim);margin-top:4px;line-height:1.4;}
+  .sim-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border-soft);}
+  .sim-row select{width:auto;min-width:210px;margin:0;}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-bottom:12px;}
+  .kpi-card{background:var(--bg-panel-2);border:1px solid var(--border-soft);border-radius:var(--radius-sm);padding:10px 12px;}
+  .kpi-card small{display:block;font-size:11px;color:var(--text-dim);font-weight:600;}
+  .kpi-card strong{display:block;margin-top:2px;font-family:var(--mono);font-size:15px;color:var(--text);}
+  .mech-alert{background:var(--bg-panel-2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:12px;font-size:12.5px;color:var(--text);line-height:1.45;}
+  .svg-chart-wrap{background:var(--bg-input);border:1px solid var(--border-soft);border-radius:var(--radius-sm);padding:10px;margin-bottom:12px;overflow-x:auto;}
+  .svg-chart{display:block;width:100%;height:auto;max-width:100%;}
+  .svg-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:11.5px;color:var(--text-dim);}
+  .svg-legend span{display:inline-flex;align-items:center;gap:5px;}
+  .svg-empty{color:var(--text-dim);font-size:12px;text-align:center;padding:18px 8px;}
 </style>
 </head>
 <body>
@@ -165,6 +184,22 @@
 
   <section id="screen-principal">
     <div class="hero-card" id="hero-decisao" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="panel" id="panel-decisao-extra">
+      <div class="meta-grid">
+        <div class="meta-box" id="box-razao-direta"></div>
+        <div class="meta-box" id="box-melhor-global"></div>
+      </div>
+      <div class="sim-row">
+        <label for="sel-uso-previsto" style="margin:0;">Simulação do próximo tanque <small>(não altera o consumo observado)</small></label>
+        <select id="sel-uso-previsto" aria-label="Simulação por condição de uso prevista do próximo tanque">
+          <option value="padrao" selected>Padrão (consumo observado atual)</option>
+          <option value="Favorável">Uso previsto: Favorável (fluxo livre / rodovia)</option>
+          <option value="Intermediária">Uso previsto: Intermediária (misto)</option>
+          <option value="Severa">Uso previsto: Severa (trânsito pesado / aclives / AC)</option>
+        </select>
+      </div>
+      <div class="meta-sub" id="box-simulacao-uso" role="status" aria-live="polite"></div>
+    </div>
     <div class="panel">
       <h2>Preços por litro <small>Baratão Pix é a referência; Shell e Baratão Cartão são calculados pelo modelo, Outros pode ter edição individual</small></h2>
       <div class="posto-select">
@@ -290,6 +325,7 @@
           </label>
           <label class="span-2">Observações<input type="text" name="obs" placeholder="opcional"></label>
         </div>
+        <div class="preco-efetivo" id="preview-consumo-lancamento" role="status" aria-live="polite" style="margin-top:10px;min-height:18px;"></div>
         <button type="submit" id="btn-submit-abastecimento">Adicionar abastecimento</button>
       </form>
     </div>
@@ -336,6 +372,107 @@
       </table></div>
       <p class="note" id="nota-teor"></p>
       <p class="note">Aplica-se apenas à gasolina. Consumo por faixa = Σ km ÷ Σ litros dos intervalos de cada faixa; a faixa de referência é a de menor teor. Os critérios de suficiência são próprios desta camada (3 consumos para estimativa exploratória; 5 por faixa comparada, 12 no total e no máximo 70% em uma única faixa para "baseada no histórico"). O consumo observado não é alterado por esta estimativa, que indica associação observada, não causalidade.</p>
+    </div>
+    <div class="panel" id="panel-extra-aditivada">
+      <h2>Custo extra da versão aditivada <small>no cenário selecionado</small></h2>
+      <p class="note">Como comum e aditivada compartilham o mesmo consumo (km/L) no modelo, esta tabela mostra o prêmio pago pelos aditivos por litro, tanque, mês e ano.</p>
+      <div class="table-wrap"><table><caption class="sr-only">Custo extra da versão aditivada em relação à comum</caption>
+        <thead><tr>
+          <th scope="col">Comparação</th><th scope="col">Diferença R$/L</th><th scope="col">Prêmio %</th>
+          <th scope="col">Extra/tanque</th><th scope="col">Extra/mês</th><th scope="col">Extra/ano</th>
+        </tr></thead>
+        <tbody id="tbl-extra-aditivada"></tbody>
+      </table></div>
+    </div>
+
+    <div class="panel" id="panel-autonomia-mecanica">
+      <h2>Autonomia na rotina, saúde mecânica e alternância</h2>
+      <div class="table-wrap"><table><caption class="sr-only">Impacto da autonomia na rotina de abastecimentos</caption>
+        <thead><tr>
+          <th scope="col">Grupo</th><th scope="col">Autonomia total</th>
+          <th scope="col" title="85% da autonomia total, preservando 15% de reserva para resfriamento da bomba">Autonomia útil (85%)</th>
+          <th scope="col">Paradas/mês (útil)</th><th scope="col">Intervalo médio</th><th scope="col">Diferença vs. Gasolina</th>
+        </tr></thead>
+        <tbody id="tbl-autonomia-rotina"></tbody>
+      </table></div>
+      <div class="mech-alert" id="box-alternancia-combustivel"></div>
+      <p class="note"><strong>Implicações mecânicas, peças mais sensíveis e alternância preventiva (veículos flex):</strong></p>
+      <div class="table-wrap"><table><caption class="sr-only">Implicações mecânicas e faixa estimada de preços de peças</caption>
+        <thead><tr>
+          <th scope="col">Componente</th><th scope="col">Problemas e riscos por uso contínuo</th>
+          <th scope="col">Benefícios e efeito da alternância</th><th scope="col">Custo estimado (peça + MO)</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Bomba de combustível</strong></td>
+            <td class="dim">Menor autonomia do etanol eleva o risco de rodar na reserva (superaquecimento do refil); etanol com excesso de água acelera corrosão.</td>
+            <td class="dim">Intercalar gasolina melhora a lubrificação interna; abastecer antes de 1/4 de tanque preserva o resfriamento do conjunto.</td>
+            <td class="num">Refil R$ 220–450<span class="sub">Módulo R$ 650–1.400 (+ MO R$ 150–300)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Bicos injetores (jogo c/ 4)</strong></td>
+            <td class="dim">Gasolina comum de baixa qualidade forma goma/verniz; etanol adulterado ou parado por semanas oxida e gera depósitos.</td>
+            <td class="dim">Gasolina aditivada (detergentes/dispersantes) limpa dutos; etanol ajuda a reduzir carbonização na câmara de combustão.</td>
+            <td class="num">Limpeza R$ 180–350<span class="sub">Jogo novo R$ 900–2.400 (+ MO R$ 200–400)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Velas e bobinas de ignição</strong></td>
+            <td class="dim">Etanol exige maior tensão na centelha e enriquecimento a frio; combustível fora de padrão sobrecarrega bobinas.</td>
+            <td class="dim">Trocar combustível com tanque baixo e rodar 10–15 min facilita o reaprendizado da ECU (A/F), evitando falhas de ignição.</td>
+            <td class="num">Velas R$ 160–480<span class="sub">Bobina R$ 220–550 un. (+ MO R$ 120–250)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Sonda lambda e catalisador</strong></td>
+            <td class="dim">Combustível adulterado ou trocas frequentes com meio tanque causam leitura A/F imprecisa e envenenamento da cerâmica.</td>
+            <td class="dim">Etanol queima com menos resíduos de carbono; alternância espaçada e gradual mantém a calibração estável.</td>
+            <td class="num">Sonda R$ 280–650<span class="sub">Catalisador R$ 1.200–3.200 (+ MO R$ 200–450)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Filtro de combustível</strong></td>
+            <td class="dim">Migrar para etanol após muitos tanques de gasolina solta borra acumulada no tanque e pode saturar o filtro rapidamente.</td>
+            <td class="dim">Troca preventiva a cada 10.000 km (ou manual) evita queda de pressão e esforço excessivo da bomba.</td>
+            <td class="num">Peça R$ 35–90<span class="sub">+ MO R$ 50–100</span></td>
+          </tr>
+          <tr>
+            <td><strong>Óleo do motor (trajetos curtos)</strong></td>
+            <td class="dim">Uso contínuo de etanol em percursos muito curtos (motor frio) condensa água/etanol no cárter, diluindo o óleo e gerando borra.</td>
+            <td class="dim">Preferir gasolina em rotinas curtas ou intercalar tanques reduz contaminação; seguir plano de uso severo na troca de óleo.</td>
+            <td class="num">Troca R$ 250–450<span class="sub">Descarbonização/retífica R$ 4.000–12.000+</span></td>
+          </tr>
+        </tbody>
+      </table></div>
+      <p class="note">Valores de referência estimados no mercado brasileiro para veículos flex compactos/sedãs; variam conforme modelo, peças genuínas ou paralelas e mão de obra local. Não alteram o cálculo econômico do aplicativo.</p>
+    </div>
+
+    <div class="panel" id="panel-resumo-financeiro">
+      <h2>Resumo financeiro real do histórico</h2>
+      <div class="kpi-grid" id="resumo-fin-cards"></div>
+      <p class="note">Consolidado por mês (todos os lançamentos registrados)</p>
+      <div class="table-wrap"><table><caption class="sr-only">Resumo financeiro mensal do histórico</caption>
+        <thead><tr>
+          <th scope="col">Mês/Ano</th><th scope="col">Abast.</th><th scope="col">Litros</th>
+          <th scope="col">Km rodados</th><th scope="col">Total gasto</th><th scope="col">Preço médio/L</th><th scope="col">Custo real/km</th>
+        </tr></thead>
+        <tbody id="tbl-resumo-mensal"></tbody>
+      </table></div>
+      <div id="wrap-resumo-anual" style="display:none;">
+        <p class="note">Consolidado por ano</p>
+        <div class="table-wrap"><table><caption class="sr-only">Resumo financeiro anual do histórico</caption>
+          <thead><tr>
+            <th scope="col">Ano</th><th scope="col">Abast.</th><th scope="col">Litros</th>
+            <th scope="col">Km rodados</th><th scope="col">Total gasto</th><th scope="col">Preço médio/L</th><th scope="col">Custo real/km</th>
+          </tr></thead>
+          <tbody id="tbl-resumo-anual"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-graficos-svg">
+      <h2>Gráficos de evolução <small>100% offline · SVG nativo</small></h2>
+      <p class="note">Consumo observado (km/L) por grupo ao longo das medições válidas</p>
+      <div class="svg-chart-wrap" id="chart-consumo-svg"></div>
+      <p class="note">Preço pago por litro (R$/L) registrado no histórico</p>
+      <div class="svg-chart-wrap" id="chart-preco-svg"></div>
     </div>
   </div>
 
@@ -569,7 +706,7 @@
           <tbody id="tbl-consumo-usado"></tbody>
         </table>
       </div>
-      <p class="note">O consumo usado no cálculo principal é o último consumo válido do grupo. A média dos 3 últimos consumos válidos e a média agregada (todos os válidos: soma dos km ÷ soma dos litros) aparecem apenas para comparação e não alteram o cálculo. Comum e aditivado(a) compartilham o mesmo consumo, independentemente de posto.</p>
+      <p class="note">O consumo usado no cálculo principal é a razão (soma dos km ÷ soma dos litros) dos 3 últimos consumos válidos do grupo. A média agregada (todos os válidos) aparece apenas para comparação e não altera o cálculo. Comum e aditivado(a) compartilham o mesmo consumo, independentemente de posto.</p>
     </div>
     <div class="panel">
       <h2>Como o consumo é calculado</h2>
@@ -1999,6 +2136,20 @@ function exportarCSV(){
   baixarArquivo('\uFEFF'+headers.map(csvEscape).join(';')+'\r\n'+linhas.join('\r\n'), 'historico_planilha.csv', 'text/csv');
 }
 
+function decodificarTextoCSV(raw){
+  if(typeof raw === 'string') return raw;
+  const bytes = new Uint8Array(raw);
+  try{
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  }catch(e){
+    try{
+      return new TextDecoder('windows-1252').decode(bytes);
+    }catch(e2){
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+  }
+}
+
 function importarCSV(evt){
   const file = evt.target.files[0];
   if(!file) return;
@@ -2007,7 +2158,7 @@ function importarCSV(evt){
     const kmCsvPorId = new Map();
     const extrasCSV = new Map();   // id → percentuais inválidos / sem unidade do registro importado
     try{
-      const texto = String(ev.target.result);
+      const texto = decodificarTextoCSV(ev.target.result);
       // Tenta os dois separadores com o parser consciente de aspas; um ponto e vírgula dentro de um
       // comentário citado não pode escolher o delimitador do arquivo inteiro.
       const alternativasCSV = [';',','].map(delim=>{
@@ -2153,7 +2304,7 @@ function importarCSV(evt){
     }catch(err){ await mostrarMensagem('Erro ao importar CSV: '+err.message); }
     evt.target.value='';
   };
-  reader.readAsText(file, 'UTF-8');
+  reader.readAsArrayBuffer(file);
 }
 
 
@@ -2369,7 +2520,7 @@ function estimarInfluenciaCondicao(med){
 function ajusteCondicaoPorCombustivel(usado, med, est){
   const porId = new Map(state.historico.map(r=>[r.id,r]));
   // Mesma regra de dominância de consumoDinamico: parcelas minoritárias de mistura só valem
-  // quando o grupo não tem medição dominante. A condição exibida é da medição que gerou o "usado".
+  // quando o grupo não tem medição dominante. A condição exibida reflete a janela usada em "usado".
   const dominantesDoGrupo = (grupo) => {
     const todas = med.medicoes.filter(m=>m.grupo===grupo);
     const dom = todas.filter(m=>(m.fracao ?? 1) >= 0.5);
@@ -2378,17 +2529,22 @@ function ajusteCondicaoPorCombustivel(usado, med, est){
   const out = {};
   FUELS.forEach(f=>{
     const u = usado[f.key];
-    const ultima = dominantesDoGrupo(f.group)[0];   // medicoes: da mais recente para a mais antiga
-    const rec = ultima ? porId.get(ultima.id) : null;
-    const ic = rec ? indiceCondicao(rec) : null;
-    const cond = (JANELA_CONSUMO===1 && u.historico!=null && ic!=null) ? classifyUsageCondition(rec) : '';
+    const janela = dominantesDoGrupo(f.group).slice(0, JANELA_CONSUMO);
+    let somaIc = 0, somaPeso = 0;
+    janela.forEach(m=>{
+      const rec = porId.get(m.id);
+      const icVal = rec ? indiceCondicao(rec) : null;
+      if(icVal!=null && m.litros>0){ somaIc += icVal*m.litros; somaPeso += m.litros; }
+    });
+    const ic = (u.historico!=null && somaPeso>0) ? (somaIc/somaPeso) : null;
+    const cond = ic!=null ? (ic<LIMITES_IC[0] ? CONDICOES[0] : (ic<LIMITES_IC[1] ? CONDICOES[1] : CONDICOES[2])) : '';
     let ajustado = null;
     if(cond===CONDICOES[0]) ajustado = u.usado;
     else if(cond){
       const e = est[f.group].efeitos[cond];
       if((e.nivel==='exploratoria' || e.nivel==='baseada') && e.penalidade>=0 && e.penalidade<1) ajustado = u.usado/(1-e.penalidade);
     }
-    out[f.key] = {cond, ic: cond ? ic : null, ajustado};
+    out[f.key] = {cond, ic, ajustado};
   });
   return out;
 }
@@ -3029,6 +3185,450 @@ function renderAll(){
   renderDesempenhoTeor(med);
   atualizarInfoHodometroBase();
   atualizarReferenciaFormulario();
+  renderIncrementosAnaliticos(med, usado, comp);
+}
+
+// ---- INCREMENTOS ANALÍTICOS (1.2, 1.3, 2.1, 2.2, 2.3, 2.4, 2.5, 3) ----
+let usoPrevistoProximoTanque = 'padrao';
+
+function consumosParaSimulacao(usado, med, condPrevista){
+  const est = estimarInfluenciaCondicao(med);
+  const out = {};
+  const avisos = [];
+  let algumSimulado = false;
+  if(condPrevista && condPrevista !== 'padrao'){
+    ['gasolina','etanol'].forEach(g=>{
+      const cat = est[g] && est[g].categorias ? est[g].categorias[condPrevista] : null;
+      const n = cat ? cat.n : 0;
+      if(cat && n >= MIN_CONSUMOS_CONDICAO && cat.consumo > 0){
+        out[g] = { consumo: cat.consumo, simulado: true, n };
+        algumSimulado = true;
+      } else {
+        const refKey = g==='gasolina' ? 'gasolina_comum' : 'etanol_comum';
+        out[g] = { consumo: usado[refKey].usado, simulado: false, n };
+        avisos.push((g==='gasolina' ? 'Gasolina' : 'Etanol')+' sem dados suficientes em '+condPrevista+' ('+fmtObservacoes(n)+'/'+MIN_CONSUMOS_CONDICAO+' obs. equiv.; usando consumo padrão)');
+      }
+    });
+  } else {
+    out.gasolina = { consumo: usado.gasolina_comum.usado, simulado: false, n: 0 };
+    out.etanol   = { consumo: usado.etanol_comum.usado,   simulado: false, n: 0 };
+  }
+  return { grupos: out, algumSimulado, avisos };
+}
+
+function renderDecisaoExtra(med, usado, comp){
+  const boxRazao = document.getElementById('box-razao-direta');
+  const boxGlobal = document.getElementById('box-melhor-global');
+  const boxSim = document.getElementById('box-simulacao-uso');
+  if(!boxRazao || !boxGlobal) return;
+
+  // 1.2 Razão direta entre gasolina e etanol
+  const cGas = usado.gasolina_comum.usado, cEta = usado.etanol_comum.usado;
+  const pontoEq = (cGas > 0 && cEta > 0) ? (cEta / cGas) : null;
+  const pGasC = precoEfetivo('gasolina_comum'), pEtaC = precoEfetivo('etanol_comum');
+  const pGasA = precoEfetivo('gasolina_aditivada'), pEtaA = precoEfetivo('etanol_aditivado');
+  const razaoC = (pGasC > 0 && pEtaC > 0) ? (pEtaC / pGasC) : null;
+  const razaoA = (pGasA > 0 && pEtaA > 0) ? (pEtaA / pGasA) : null;
+  let textoRazao = 'Informe preços e consumos de gasolina e etanol.';
+  if(pontoEq != null){
+    const linhas = [];
+    if(razaoC != null){
+      const diffPP = (razaoC - pontoEq) * 100;
+      const veredito = Math.abs(diffPP) < 0.05 ? 'empate técnico'
+        : (diffPP < 0 ? 'Etanol compensa ('+fmtNum(Math.abs(diffPP),1)+' p.p. abaixo do limite)'
+                      : 'Gasolina compensa ('+fmtNum(diffPP,1)+' p.p. acima do limite)');
+      linhas.push('Comum hoje: <strong>'+fmtPct(razaoC,1)+'</strong> — '+veredito+'.');
+    }
+    if(razaoA != null){
+      linhas.push('Aditivados hoje: <strong>'+fmtPct(razaoA,1)+'</strong>.');
+    }
+    textoRazao = linhas.join('<br>');
+  }
+  boxRazao.innerHTML = '<div class="meta-title">Ponto de equilíbrio real (Etanol ÷ Gasolina)</div>'
+    + '<div class="meta-main">'+(pontoEq!=null ? fmtPct(pontoEq,1) : '—')+'</div>'
+    + '<div class="meta-sub">'+textoRazao+'</div>';
+
+  // 1.3 Melhor combinação global (todos os postos/pagamentos × combustíveis)
+  let melhorGlobal = null, melhorAtual = null;
+  CENARIOS.forEach(c=>{
+    FUELS.forEach(f=>{
+      const p = precoNoCenario(f.key, c.key);
+      const cons = usado[f.key].usado;
+      if(!(p > 0 && cons > 0)) return;
+      const custoKm = p / cons;
+      const item = { cenario: c, fuel: f, preco: p, consumo: cons, custoKm };
+      if(!melhorGlobal || custoKm < melhorGlobal.custoKm - 1e-9) melhorGlobal = item;
+      if(c.key === state.cenario && (!melhorAtual || custoKm < melhorAtual.custoKm - 1e-9)) melhorAtual = item;
+    });
+  });
+  if(!melhorGlobal){
+    boxGlobal.innerHTML = '<div class="meta-title">Melhor combinação global</div><div class="meta-main">—</div><div class="meta-sub">Faltam preços ou consumos válidos.</div>';
+  } else {
+    let compTxt = fmtBRLd(melhorGlobal.custoKm, 4)+'/km · '+fmtBRL(melhorGlobal.preco)+'/L.';
+    if(melhorAtual && melhorGlobal.cenario.key === state.cenario){
+      compTxt += '<br><span class="tag tag-good">Já está no cenário mais econômico</span>';
+    } else if(melhorAtual){
+      const diffKm = melhorAtual.custoKm - melhorGlobal.custoKm;
+      const econMes = diffKm * state.entradas.distanciaMensal;
+      const econPct = melhorAtual.custoKm > 0 ? (diffKm / melhorAtual.custoKm) : 0;
+      compTxt += '<br>Economia vs. '+escapeHTML(CENARIO_BY_KEY[state.cenario].curto)+': <strong>'+fmtBRL(econMes)+'/mês</strong> ('+fmtPct(econPct,1)+' · '+fmtBRL(diffKm*100)+'/100 km).';
+    }
+    boxGlobal.innerHTML = '<div class="meta-title">Melhor combinação global (Posto + Combustível)</div>'
+      + '<div class="meta-main" style="color:'+melhorGlobal.fuel.color+'">'+escapeHTML(melhorGlobal.fuel.label)+' · '+escapeHTML(melhorGlobal.cenario.label)+'</div>'
+      + '<div class="meta-sub">'+compTxt+'</div>';
+  }
+
+  // 2.1 Simulação por uso previsto do próximo tanque
+  if(boxSim){
+    if(usoPrevistoProximoTanque === 'padrao'){
+      boxSim.textContent = 'Selecione uma condição acima para simular a decisão com base no histórico dessa condição (Camada 3).';
+    } else {
+      const sim = consumosParaSimulacao(usado, med, usoPrevistoProximoTanque);
+      let vencedorSim = null, vencedorPadrao = null;
+      FUELS.forEach(f=>{
+        const p = precoEfetivo(f.key);
+        const cSim = sim.grupos[f.group].consumo;
+        const cPad = usado[f.key].usado;
+        if(p > 0 && cSim > 0){
+          const ck = p / cSim;
+          if(!vencedorSim || ck < vencedorSim.custoKm - 1e-9) vencedorSim = { fuel: f, custoKm: ck, consumo: cSim };
+        }
+        if(p > 0 && cPad > 0){
+          const ckP = p / cPad;
+          if(!vencedorPadrao || ckP < vencedorPadrao.custoKm - 1e-9) vencedorPadrao = { fuel: f, custoKm: ckP };
+        }
+      });
+      const eqSim = (sim.grupos.gasolina.consumo > 0 && sim.grupos.etanol.consumo > 0)
+        ? (sim.grupos.etanol.consumo / sim.grupos.gasolina.consumo) : null;
+      const mudou = (vencedorSim && vencedorPadrao && vencedorSim.fuel.key !== vencedorPadrao.fuel.key);
+      let htmlSim = vencedorSim
+        ? 'Em uso <strong>'+escapeHTML(usoPrevistoProximoTanque)+'</strong>: melhor opção <strong>'+escapeHTML(vencedorSim.fuel.label)+'</strong> ('+fmtBRLd(vencedorSim.custoKm,4)+'/km · '+fmtNum(vencedorSim.consumo)+' km/L'+(eqSim!=null ? ' · equilíbrio '+fmtPct(eqSim,1) : '')+').'
+          + (mudou ? ' <span class="tag tag-bad">Muda a escolha vs. padrão</span>' : ' <span class="tag tag-good">Mantém a escolha padrão</span>')
+        : 'Não foi possível simular com os preços atuais.';
+      if(sim.avisos.length) htmlSim += '<br>Nota: '+escapeHTML(sim.avisos.join('; '))+'.';
+      boxSim.innerHTML = htmlSim;
+    }
+  }
+}
+
+function renderCustoExtraAditivada(comp){
+  const tb = document.getElementById('tbl-extra-aditivada');
+  if(!tb) return;
+  const pares = [
+    { label:'Gasolina aditivada vs. comum', adit:'gasolina_aditivada', comum:'gasolina_comum' },
+    { label:'Etanol aditivado vs. comum',   adit:'etanol_aditivado',   comum:'etanol_comum' },
+  ];
+  const cap = state.entradas.capacidadeTanque;
+  const dist = state.entradas.distanciaMensal;
+  tb.innerHTML = pares.map(p=>{
+    const a = comp[p.adit], c = comp[p.comum];
+    if(!(a.preco > 0 && c.preco > 0)){
+      return '<tr><td>'+p.label+'</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>';
+    }
+    const diffL = a.preco - c.preco;
+    const diffPct = diffL / c.preco;
+    const diffTanque = diffL * cap;
+    const diffMes = (a.custoKm != null && c.custoKm != null) ? (a.custoKm - c.custoKm) * dist : null;
+    const diffAno = diffMes != null ? diffMes * 12 : null;
+    const sinal = v => v > 0 ? '+'+fmtBRL(v) : fmtBRL(v);
+    const badge = diffL <= 0 ? '<span class="sub" style="color:var(--good)">sem custo extra</span>' : '';
+    return '<tr><td>'+p.label+badge+'</td>'
+      + '<td class="num">'+sinal(diffL)+'</td>'
+      + '<td class="num">'+(diffPct > 0 ? '+' : '')+fmtPct(diffPct,1)+'</td>'
+      + '<td class="num">'+sinal(diffTanque)+'</td>'
+      + '<td class="num">'+(diffMes!=null ? sinal(diffMes) : '—')+'</td>'
+      + '<td class="num">'+(diffAno!=null ? sinal(diffAno) : '—')+'</td></tr>';
+  }).join('');
+}
+
+function renderAutonomiaMecanica(usado){
+  const tb = document.getElementById('tbl-autonomia-rotina');
+  const boxAlt = document.getElementById('box-alternancia-combustivel');
+  if(!tb) return;
+  const cap = state.entradas.capacidadeTanque;
+  const dist = state.entradas.distanciaMensal;
+  const cGas = usado.gasolina_comum.usado, cEta = usado.etanol_comum.usado;
+  const autGas = cGas > 0 ? cGas * cap : null;
+  const grupos = [
+    { label:'Gasolina (comum/adit.)', key:'gasolina_comum', cons: cGas },
+    { label:'Etanol (comum/adit.)',   key:'etanol_comum',   cons: cEta },
+  ];
+  tb.innerHTML = grupos.map(g=>{
+    const aut = g.cons > 0 ? g.cons * cap : null;
+    const autUtil = aut != null ? aut * 0.85 : null;
+    const paradas = (autUtil > 0 && dist > 0) ? (dist / autUtil) : null;
+    const dias = (paradas > 0) ? (30 / paradas) : null;
+    let diffTxt = 'Referência';
+    if(g.key !== 'gasolina_comum'){
+      if(aut != null && autGas > 0){
+        const dKm = aut - autGas;
+        diffTxt = (dKm > 0 ? '+' : '')+fmtNum(dKm,0)+' km ('+(dKm > 0 ? '+' : '')+fmtPct(dKm/autGas,1)+')';
+      } else diffTxt = '—';
+    }
+    return '<tr><td>'+swatch(g.key)+g.label+'</td>'
+      + '<td class="num">'+(aut!=null ? fmtNum(aut,0)+' km' : '—')+'</td>'
+      + '<td class="num">'+(autUtil!=null ? fmtNum(autUtil,0)+' km' : '—')+'</td>'
+      + '<td class="num">'+(paradas!=null ? fmtNum(paradas,1)+'×/mês' : '—')+'</td>'
+      + '<td class="num">'+(dias!=null ? 'a cada '+fmtNum(dias,0)+' dias' : '—')+'</td>'
+      + '<td class="num">'+diffTxt+'</td></tr>';
+  }).join('');
+
+  if(boxAlt){
+    const seq = ordemCronologica(state.historico);
+    if(!seq.length){
+      boxAlt.innerHTML = '<strong>Alternância preventiva:</strong> sem histórico ainda. Como referência prática para veículos flex, avalie intercalar 1 tanque de gasolina aditivada a cada 3–4 tanques de etanol (e evite rodar abaixo de 1/4 de tanque).';
+    } else {
+      let seguidosEtanol = 0, seguidosGasComum = 0, seguidosGas = 0;
+      for(let i = seq.length - 1; i >= 0; i--){
+        const gr = grupoDe(seq[i].combustivel);
+        if(gr === 'etanol') seguidosEtanol++; else break;
+      }
+      for(let i = seq.length - 1; i >= 0; i--){
+        const gr = grupoDe(seq[i].combustivel);
+        if(gr === 'gasolina') seguidosGas++; else break;
+      }
+      for(let i = seq.length - 1; i >= 0; i--){
+        if(seq[i].combustivel === 'gasolina_comum') seguidosGasComum++; else break;
+      }
+      if(seguidosEtanol >= 4){
+        boxAlt.innerHTML = '<strong>Sugestão de alternância:</strong> os últimos <strong>'+seguidosEtanol+' abastecimentos</strong> foram de etanol. Considere intercalar 1 tanque de <strong>gasolina aditivada</strong> para melhorar a lubrificação da bomba/bicos e reduzir umidade no cárter (especialmente em trajetos curtos).';
+      } else if(seguidosGasComum >= 4){
+        boxAlt.innerHTML = '<strong>Sugestão de alternância:</strong> os últimos <strong>'+seguidosGasComum+' abastecimentos</strong> foram de gasolina comum. Considere 1 tanque de <strong>gasolina aditivada</strong> (limpeza de bicos) ou <strong>etanol</strong> (redução de depósitos na câmara de combustão), trocando com o tanque baixo.';
+      } else if(seguidosGas >= 6){
+        boxAlt.innerHTML = '<strong>Histórico recente:</strong> últimos <strong>'+seguidosGas+' abastecimentos</strong> com gasolina. Se o preço do etanol se aproximar do ponto de equilíbrio, intercalar 1 tanque ajuda na limpeza da câmara; mantenha o filtro de combustível em dia.';
+      } else {
+        const ult = FUEL_BY_KEY[seq[seq.length - 1].combustivel];
+        boxAlt.innerHTML = '<strong>Sequência equilibrada:</strong> último abastecimento com <strong>'+escapeHTML(ult ? ult.label : '')+'</strong> ('+seguidosEtanol+' de etanol / '+seguidosGas+' de gasolina em sequência). Continue evitando rodar na reserva (15% ou menos) para preservar a bomba.';
+      }
+    }
+  }
+}
+
+function renderResumoFinanceiro(){
+  const cards = document.getElementById('resumo-fin-cards');
+  const tbMes = document.getElementById('tbl-resumo-mensal');
+  const tbAno = document.getElementById('tbl-resumo-anual');
+  const wrapAno = document.getElementById('wrap-resumo-anual');
+  if(!cards || !tbMes) return;
+  if(!state.historico.length){
+    cards.innerHTML = '<div class="kpi-card"><small>Histórico</small><strong>Sem lançamentos</strong></div>';
+    tbMes.innerHTML = '<tr><td colspan="7" class="dim">Nenhum abastecimento registrado ainda.</td></tr>';
+    if(wrapAno) wrapAno.style.display = 'none';
+    return;
+  }
+  const acum = { qtd:0, litros:0, km:0, gasto:0, gastoComLitros:0, litrosComGasto:0 };
+  const porMes = new Map(), porAno = new Map();
+  const somarEm = (mapa, chave, r, vTotal) => {
+    if(!mapa.has(chave)) mapa.set(chave, { qtd:0, litros:0, km:0, gasto:0, gastoComLitros:0, litrosComGasto:0 });
+    const x = mapa.get(chave);
+    x.qtd++;
+    if(r.litros > 0) x.litros += Number(r.litros);
+    if(r.km > 0) x.km += Number(r.km);
+    if(vTotal > 0) x.gasto += vTotal;
+    if(vTotal > 0 && r.litros > 0){ x.gastoComLitros += vTotal; x.litrosComGasto += Number(r.litros); }
+  };
+  state.historico.forEach(r=>{
+    const v = valorTotalRow(r);
+    acum.qtd++;
+    if(r.litros > 0) acum.litros += Number(r.litros);
+    if(r.km > 0) acum.km += Number(r.km);
+    if(v > 0) acum.gasto += v;
+    if(v > 0 && r.litros > 0){ acum.gastoComLitros += v; acum.litrosComGasto += Number(r.litros); }
+    const m = String(r.data || '').match(/^(\d{4})-(\d{2})/);
+    if(m){ somarEm(porMes, m[1]+'-'+m[2], r, v); somarEm(porAno, m[1], r, v); }
+  });
+  const pmGeral = acum.litrosComGasto > 0 ? acum.gastoComLitros / acum.litrosComGasto : null;
+  const ckGeral = acum.km > 0 && acum.gasto > 0 ? acum.gasto / acum.km : null;
+  cards.innerHTML = [
+    ['Total gasto', fmtBRL(acum.gasto)],
+    ['Abastecimentos', fmtInt(acum.qtd)],
+    ['Total de litros', fmtNum(acum.litros, 1)+' L'],
+    ['Km registrados', fmtNum(acum.km, 0)+' km'],
+    ['Preço médio pago', fmtBRL(pmGeral)+'/L'],
+    ['Custo real/km', fmtBRLd(ckGeral, 4)],
+  ].map(([k,v])=>'<div class="kpi-card"><small>'+k+'</small><strong>'+v+'</strong></div>').join('');
+
+  const renderLinhas = (mapa, fmtChave) => Array.from(mapa.entries())
+    .sort((a,b)=>b[0].localeCompare(a[0]))
+    .map(([k,x])=>{
+      const pm = x.litrosComGasto > 0 ? x.gastoComLitros / x.litrosComGasto : null;
+      const ck = x.km > 0 && x.gasto > 0 ? x.gasto / x.km : null;
+      return '<tr><td>'+escapeHTML(fmtChave(k))+'</td><td class="num">'+x.qtd+'</td>'
+        + '<td class="num">'+fmtNum(x.litros,1)+' L</td><td class="num">'+fmtNum(x.km,0)+' km</td>'
+        + '<td class="num">'+fmtBRL(x.gasto)+'</td><td class="num">'+fmtBRL(pm)+'</td>'
+        + '<td class="num">'+fmtBRLd(ck,4)+'</td></tr>';
+    }).join('');
+
+  tbMes.innerHTML = renderLinhas(porMes, k => k.slice(5,7)+'/'+k.slice(0,4));
+  if(wrapAno && tbAno){
+    if(porAno.size >= 1){
+      wrapAno.style.display = '';
+      tbAno.innerHTML = renderLinhas(porAno, k => k);
+    } else wrapAno.style.display = 'none';
+  }
+}
+
+function gerarSvgGrafico(series, opts){
+  const todos = series.flatMap(s=>s.points);
+  if(todos.length < 2){
+    return '<div class="svg-empty">'+escapeHTML(opts.vazio || 'Registre ao menos 2 pontos para exibir o gráfico.')+'</div>';
+  }
+  const W = 640, H = 200, pad = { top:16, right:16, bottom:28, left:56 };
+  const plotW = W - pad.left - pad.right, plotH = H - pad.top - pad.bottom;
+  const maxX = Math.max(1, opts.totalSlots - 1);
+  let yMin = Math.min(...todos.map(p=>p.y)), yMax = Math.max(...todos.map(p=>p.y));
+  if(Math.abs(yMax - yMin) < 1e-6){ yMin = Math.max(0, yMin - 1); yMax = yMax + 1; }
+  else { const m = (yMax - yMin) * 0.12; yMin = Math.max(0, yMin - m); yMax += m; }
+  const sx = x => pad.left + (x / maxX) * plotW;
+  const sy = y => pad.top + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+  let grid = '';
+  for(let i = 0; i <= 3; i++){
+    const v = yMin + (i / 3) * (yMax - yMin);
+    const y = sy(v).toFixed(1);
+    grid += '<line x1="'+pad.left+'" y1="'+y+'" x2="'+(W - pad.right)+'" y2="'+y+'" stroke="#2a3242" stroke-width="1" stroke-dasharray="3,3"/>';
+    grid += '<text x="'+(pad.left - 8)+'" y="'+(Number(y) + 4).toFixed(1)+'" fill="#94a1b5" font-size="10.5" text-anchor="end" font-family="monospace">'+escapeHTML(opts.fmtY(v))+'</text>';
+  }
+  const xLabels = opts.xLabels || [];
+  let eixoX = '';
+  if(xLabels.length){
+    const indices = xLabels.length <= 2 ? [0, xLabels.length - 1] : [0, Math.floor((xLabels.length - 1)/2), xLabels.length - 1];
+    Array.from(new Set(indices)).forEach(idx=>{
+      const x = sx(idx).toFixed(1);
+      const anchor = idx === 0 ? 'start' : (idx === xLabels.length - 1 ? 'end' : 'middle');
+      eixoX += '<text x="'+x+'" y="'+(H - 8)+'" fill="#94a1b5" font-size="10.5" text-anchor="'+anchor+'">'+escapeHTML(xLabels[idx])+'</text>';
+    });
+  }
+  let linhas = '', pontos = '';
+  series.forEach(s=>{
+    if(!s.points.length) return;
+    if(s.points.length >= 2){
+      const pts = s.points.map(p=>sx(p.x).toFixed(1)+','+sy(p.y).toFixed(1)).join(' ');
+      linhas += '<polyline fill="none" stroke="'+s.color+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="'+pts+'"/>';
+    }
+    s.points.forEach(p=>{
+      pontos += '<circle cx="'+sx(p.x).toFixed(1)+'" cy="'+sy(p.y).toFixed(1)+'" r="3.6" fill="'+s.color+'" stroke="#0f131a" stroke-width="1.2"><title>'+escapeHTML(p.tooltip)+'</title></circle>';
+    });
+  });
+  const legenda = series.filter(s=>s.points.length).map(s=>'<span><i class="dot" style="background:'+s.color+';margin:0"></i>'+escapeHTML(s.label)+'</span>').join('');
+  return '<svg class="svg-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+escapeHTML(opts.ariaLabel)+'">'
+    + grid + eixoX + linhas + pontos + '</svg>'
+    + (legenda ? '<div class="svg-legend">'+legenda+'</div>' : '');
+}
+
+function renderGraficosSVG(med){
+  const elCons = document.getElementById('chart-consumo-svg');
+  const elPrec = document.getElementById('chart-preco-svg');
+  if(!elCons && !elPrec) return;
+
+  if(elCons){
+    const cron = [...med.medicoes].filter(m=>(m.fracao ?? 1) >= 0.5 && m.consumo > 0).reverse();
+    const xLabels = cron.map(m=>formatDateDDMMYYYY(String(m.ts||'').slice(0,10)));
+    const sGas = { label:'Gasolina (km/L)', color:'var(--c-gasolina-aditivada)', points:[] };
+    const sEta = { label:'Etanol (km/L)',   color:'var(--c-etanol-comum)',       points:[] };
+    cron.forEach((m, i)=>{
+      const alvo = m.grupo === 'gasolina' ? sGas : sEta;
+      alvo.points.push({ x: i, y: m.consumo, tooltip: xLabels[i]+' · '+alvo.label+': '+fmtNum(m.consumo,2)+' km/L' });
+    });
+    elCons.innerHTML = gerarSvgGrafico([sGas, sEta], {
+      totalSlots: cron.length, xLabels, fmtY: v => fmtNum(v, 1),
+      ariaLabel: 'Gráfico de evolução do consumo observado em km por litro',
+      vazio: 'Registre ao menos 2 intervalos válidos com tanque cheio para exibir a curva de consumo.',
+    });
+  }
+
+  if(elPrec){
+    const hist = ordemCronologica(state.historico).filter(r=>r.preco > 0);
+    const xLabels = hist.map(r=>formatDateDDMMYYYY(r.data));
+    const mapaSeries = Object.fromEntries(FUELS.map(f=>[f.key, { label:f.label, color:f.color, points:[] }]));
+    hist.forEach((r, i)=>{
+      const s = mapaSeries[r.combustivel];
+      if(s) s.points.push({ x: i, y: Number(r.preco), tooltip: xLabels[i]+' · '+s.label+': '+fmtBRL(r.preco)+'/L' });
+    });
+    elPrec.innerHTML = gerarSvgGrafico(Object.values(mapaSeries), {
+      totalSlots: hist.length, xLabels, fmtY: v => fmtBRL(v),
+      ariaLabel: 'Gráfico de evolução do preço pago por litro',
+      vazio: 'Registre ao menos 2 abastecimentos com preço para exibir a evolução de preços.',
+    });
+  }
+}
+
+// 2.5 Preview do consumo antes de salvar
+function atualizarPreviewConsumoModal(){
+  const box = document.getElementById('preview-consumo-lancamento');
+  const form = document.getElementById('form-historico');
+  if(!box || !form) return;
+  const el = form.elements;
+  const hod = parseNumCampo(el.hodometro ? el.hodometro.value : '');
+  const litros = parseNumCampo(el.litros ? el.litros.value : '', 'decimal');
+  const data = el.data ? el.data.value : '';
+  const hora = el.hora ? el.hora.value : '';
+  const tanqueCheio = !(el.tanqueCheio && el.tanqueCheio.value === 'nao');
+  if(!Number.isFinite(hod)){ box.textContent = ''; box.className = 'preco-efetivo'; return; }
+  const ref = referenciaParaLancamento(data, hora, hod, editingEntryId);
+  const km = hod - ref.odometroAnterior;
+  if(km < 0 || (ref.proximo && hod > ref.proximoHod)){ box.textContent = ''; box.className = 'preco-efetivo'; return; }
+  if(!tanqueCheio){
+    box.className = 'preco-efetivo';
+    box.textContent = 'Preview: abastecimento parcial — km e litros serão acumulados até o próximo tanque cheio.';
+    return;
+  }
+  if(!ref.anterior){
+    box.className = 'preco-efetivo';
+    box.textContent = 'Preview: primeiro lançamento da sequência — servirá de referência para medir o consumo do próximo tanque.';
+    return;
+  }
+  if(ref.anterior.tanqueCheio === false){
+    box.className = 'preco-efetivo';
+    box.textContent = 'Preview: o lançamento anterior foi parcial — ao salvar, o consumo será consolidado a partir do último tanque cheio.';
+    return;
+  }
+  if(!(km > 0) || !(litros > 0)){ box.textContent = ''; box.className = 'preco-efetivo'; return; }
+  const consumo = km / litros;
+  const combAnt = ref.anterior.combustivel;
+  const labelAnt = (FUEL_BY_KEY[combAnt] && FUEL_BY_KEY[combAnt].label) || combAnt;
+  const faixa = FAIXA_CONSUMO_ALERTA[grupoDe(combAnt)];
+  const foraFaixa = faixa && (consumo < faixa[0] || consumo > faixa[1]);
+  const custoKm = ref.anterior.preco > 0 ? (ref.anterior.preco / consumo) : null;
+  box.className = foraFaixa ? 'msg-erro' : 'preco-efetivo';
+  box.textContent = (foraFaixa ? '⚠ ' : '')+'Consumo estimado ('+labelAnt+'): '+fmtNum(consumo, 2)+' km/L'
+    + (custoKm != null ? ' · Custo/km: '+fmtBRLd(custoKm, 4) : '')
+    + (foraFaixa ? ' (fora da faixa usual '+faixa[0]+'–'+faixa[1]+' km/L)' : '');
+}
+
+function renderIncrementosAnaliticos(med, usado, comp){
+  if(typeof document === 'undefined') return;
+  renderDecisaoExtra(med, usado, comp);
+  renderCustoExtraAditivada(comp);
+  renderAutonomiaMecanica(usado);
+  renderResumoFinanceiro();
+  renderGraficosSVG(med);
+  atualizarPreviewConsumoModal();
+}
+
+if(typeof document !== 'undefined'){
+  const selUso = document.getElementById('sel-uso-previsto');
+  if(selUso){
+    selUso.addEventListener('change', ()=>{
+      usoPrevistoProximoTanque = selUso.value || 'padrao';
+      const med = calcularMedicoes();
+      const usado = consumoDinamico(med);
+      renderDecisaoExtra(med, usado, comparacaoEconomica(usado));
+    });
+  }
+  const formHist = document.getElementById('form-historico');
+  if(formHist){
+    const agendarPreview = () => setTimeout(atualizarPreviewConsumoModal, 0);
+    formHist.addEventListener('input', agendarPreview);
+    formHist.addEventListener('change', agendarPreview);
+    formHist.addEventListener('reset', agendarPreview);
+  }
+  const btnNovo = document.querySelector('[data-hk-4]');
+  if(btnNovo) btnNovo.addEventListener('click', ()=>setTimeout(atualizarPreviewConsumoModal, 0));
+  const tblHist = document.getElementById('tbl-historico');
+  if(tblHist) tblHist.addEventListener('click', ev=>{
+    if(ev.target.closest('button[data-act="editar"]')) setTimeout(atualizarPreviewConsumoModal, 0);
+  });
 }
 
 const tinhaDadosSalvos = loadPersisted();
