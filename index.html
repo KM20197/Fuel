@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: file:; script-src 'self' 'sha256-TnYQE6ukmrWOWPorTzVGjgsQPZRxkH0P6iHpuBbgVJ8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: file:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: file:; script-src 'self' 'sha256-D4JOfk8ejv4GGYJHeERXzptWN/ViVfvNsHEZPiLRWGU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: file:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:">
 <title>Calculadora de Combustível</title>
 <meta name="theme-color" content="#0f131a">
 <meta name="description" content="Calculadora de custo por km para gasolina aditivada, gasolina comum, etanol comum e etanol aditivado.">
@@ -385,63 +385,17 @@
       </table></div>
     </div>
 
-    <div class="panel" id="panel-autonomia-mecanica">
-      <h2>Autonomia na rotina, saúde mecânica e alternância</h2>
+    <div class="panel" id="panel-autonomia-rotina">
+      <h2>Impacto da autonomia na rotina</h2>
       <div class="table-wrap"><table><caption class="sr-only">Impacto da autonomia na rotina de abastecimentos</caption>
         <thead><tr>
           <th scope="col">Grupo</th><th scope="col">Autonomia total</th>
-          <th scope="col" title="85% da autonomia total, preservando 15% de reserva para resfriamento da bomba">Autonomia útil (85%)</th>
+          <th scope="col" title="85% da autonomia total, preservando 15% de reserva">Autonomia útil (85%)</th>
           <th scope="col">Paradas/mês (útil)</th><th scope="col">Intervalo médio</th><th scope="col">Diferença vs. Gasolina</th>
         </tr></thead>
         <tbody id="tbl-autonomia-rotina"></tbody>
       </table></div>
-      <div class="mech-alert" id="box-alternancia-combustivel"></div>
-      <p class="note"><strong>Implicações mecânicas, peças mais sensíveis e alternância preventiva (veículos flex):</strong></p>
-      <div class="table-wrap"><table><caption class="sr-only">Implicações mecânicas e faixa estimada de preços de peças</caption>
-        <thead><tr>
-          <th scope="col">Componente</th><th scope="col">Problemas e riscos por uso contínuo</th>
-          <th scope="col">Benefícios e efeito da alternância</th><th scope="col">Custo estimado (peça + MO)</th>
-        </tr></thead>
-        <tbody>
-          <tr>
-            <td><strong>Bomba de combustível</strong></td>
-            <td class="dim">Menor autonomia do etanol eleva o risco de rodar na reserva (superaquecimento do refil); etanol com excesso de água acelera corrosão.</td>
-            <td class="dim">Intercalar gasolina melhora a lubrificação interna; abastecer antes de 1/4 de tanque preserva o resfriamento do conjunto.</td>
-            <td class="num">Refil R$ 220–450<span class="sub">Módulo R$ 650–1.400 (+ MO R$ 150–300)</span></td>
-          </tr>
-          <tr>
-            <td><strong>Bicos injetores (jogo c/ 4)</strong></td>
-            <td class="dim">Gasolina comum de baixa qualidade forma goma/verniz; etanol adulterado ou parado por semanas oxida e gera depósitos.</td>
-            <td class="dim">Gasolina aditivada (detergentes/dispersantes) limpa dutos; etanol ajuda a reduzir carbonização na câmara de combustão.</td>
-            <td class="num">Limpeza R$ 180–350<span class="sub">Jogo novo R$ 900–2.400 (+ MO R$ 200–400)</span></td>
-          </tr>
-          <tr>
-            <td><strong>Velas e bobinas de ignição</strong></td>
-            <td class="dim">Etanol exige maior tensão na centelha e enriquecimento a frio; combustível fora de padrão sobrecarrega bobinas.</td>
-            <td class="dim">Trocar combustível com tanque baixo e rodar 10–15 min facilita o reaprendizado da ECU (A/F), evitando falhas de ignição.</td>
-            <td class="num">Velas R$ 160–480<span class="sub">Bobina R$ 220–550 un. (+ MO R$ 120–250)</span></td>
-          </tr>
-          <tr>
-            <td><strong>Sonda lambda e catalisador</strong></td>
-            <td class="dim">Combustível adulterado ou trocas frequentes com meio tanque causam leitura A/F imprecisa e envenenamento da cerâmica.</td>
-            <td class="dim">Etanol queima com menos resíduos de carbono; alternância espaçada e gradual mantém a calibração estável.</td>
-            <td class="num">Sonda R$ 280–650<span class="sub">Catalisador R$ 1.200–3.200 (+ MO R$ 200–450)</span></td>
-          </tr>
-          <tr>
-            <td><strong>Filtro de combustível</strong></td>
-            <td class="dim">Migrar para etanol após muitos tanques de gasolina solta borra acumulada no tanque e pode saturar o filtro rapidamente.</td>
-            <td class="dim">Troca preventiva a cada 10.000 km (ou manual) evita queda de pressão e esforço excessivo da bomba.</td>
-            <td class="num">Peça R$ 35–90<span class="sub">+ MO R$ 50–100</span></td>
-          </tr>
-          <tr>
-            <td><strong>Óleo do motor (trajetos curtos)</strong></td>
-            <td class="dim">Uso contínuo de etanol em percursos muito curtos (motor frio) condensa água/etanol no cárter, diluindo o óleo e gerando borra.</td>
-            <td class="dim">Preferir gasolina em rotinas curtas ou intercalar tanques reduz contaminação; seguir plano de uso severo na troca de óleo.</td>
-            <td class="num">Troca R$ 250–450<span class="sub">Descarbonização/retífica R$ 4.000–12.000+</span></td>
-          </tr>
-        </tbody>
-      </table></div>
-      <p class="note">Valores de referência estimados no mercado brasileiro para veículos flex compactos/sedãs; variam conforme modelo, peças genuínas ou paralelas e mão de obra local. Não alteram o cálculo econômico do aplicativo.</p>
+      <p class="note">A autonomia útil (85%) serve apenas como referência prática de planejamento de paradas. Consulte <strong>Metodologia</strong> para notas gerais sobre componentes e manutenção.</p>
     </div>
 
     <div class="panel" id="panel-resumo-financeiro">
@@ -710,14 +664,64 @@
     </div>
     <div class="panel">
       <h2>Como o consumo é calculado</h2>
-      <p class="note"><strong>Tanque a tanque.</strong> Para cada abastecimento com tanque cheio, consumo = km desde o abastecimento anterior ÷ litros abastecidos.</p>
+      <p class="note"><strong>Tanque a tanque e parciais acumulados.</strong> Para cada abastecimento com tanque cheio, consumo = km desde o abastecimento anterior ÷ litros abastecidos. Quando ocorrem abastecimentos parciais válidos após um tanque cheio, seus km e litros são acumulados e medidos em conjunto no próximo tanque cheio (soma dos km ÷ soma dos litros).</p>
       <p class="note"><strong>Sequência.</strong> O abastecimento anterior é o imediatamente anterior por data e hora (desempate pelo menor hodômetro). Um hodômetro menor que o do abastecimento anterior marca o lançamento como "km inválido" e não altera a sequência. Ao lançar, o hodômetro deve ficar entre o do abastecimento anterior e o do seguinte por data e hora; lançamentos retroativos são aceitos dentro desse intervalo.</p>
       <p class="note"><strong>Atribuição.</strong> Os km foram percorridos com o combustível do abastecimento anterior; o consumo e o custo/km do intervalo são atribuídos a esse combustível.</p>
-      <p class="note"><strong>Exclusões automáticas.</strong> Abastecimento parcial (neste ou no anterior) e primeiro lançamento (combustível anterior desconhecido). Intervalos após troca entre gasolina e etanol não são excluídos (ver Mistura no tanque). Nos consumos usados, parcelas minoritárias de uma mistura (menos de 50% do tanque) só entram se o grupo não tiver nenhuma medição em que seja dominante. Registros sem hodômetro (CSV) usam a coluna km e entram na mesma sequência por data e hora, com combustível anterior e mistura; o tanque anterior ao primeiro lançamento é presumido 100% gasolina, com o teor de “Etanol na gasolina atual”.</p>
-      <p class="note"><strong>Mistura no tanque.</strong> Após cada abastecimento com tanque cheio, o remanescente é a capacidade menos os litros abastecidos. Se for inferior a 5% da capacidade, é desprezado; caso contrário, a composição do tanque é a média ponderada por volume entre o remanescente e o abastecimento. O consumo observado do intervalo (km ÷ litros) é repartido, em km e litros, entre gasolina e etanol na proporção de cada grupo no tanque; cada parcela mantém o mesmo km/L. Antes do primeiro lançamento, presume-se tanque 100% gasolina com o teor de “Etanol na gasolina atual”; após abastecimento anterior parcial, presume-se que o remanescente seja do mesmo combustível do abastecimento.</p>
+      <p class="note"><strong>Exclusões automáticas.</strong> Primeiro lançamento (combustível anterior desconhecido), abastecimento parcial que não pode ser acumulado (sem tanque cheio anterior, excluído ou inválido — o que também invalida o tanque cheio seguinte como "ref. parcial") e intervalos com consumo acima do limite físico plausível (40 km/L para gasolina ou 30 km/L para etanol). Intervalos após troca entre gasolina e etanol não são excluídos (ver Mistura no tanque). Nos consumos usados, parcelas minoritárias de uma mistura (menos de 50% do tanque) só entram se o grupo não tiver nenhuma medição em que seja dominante. Registros sem hodômetro (CSV) usam a coluna km e entram na mesma sequência por data e hora, com combustível anterior e mistura.</p>
+      <p class="note"><strong>Mistura no tanque (estimativa).</strong> Após cada abastecimento — tanto tanque cheio quanto parcial — a composição do tanque é estimada calculando o remanescente como capacidade do tanque menos os litros abastecidos. Se esse remanescente for inferior a 5% da capacidade, é desprezado; caso contrário, a composição é a média ponderada por volume entre a composição anterior e o combustível abastecido. Em abastecimentos parciais, essa aproximação não desconta o combustível consumido antes do abastecimento (pois o nível prévio do tanque é desconhecido), e nos intervalos com parciais acumulados usa-se a média entre a composição inicial e a final do intervalo. Trata-se de uma composição estimada, não de medição efetiva do conteúdo do tanque. Antes do primeiro lançamento, presume-se tanque 100% gasolina com o teor de “Etanol na gasolina atual”. Em intervalos com mistura, a divisão de km e litros entre gasolina e etanol é uma estimativa proporcional (ambas as parcelas mantêm o mesmo km/L observado); o histórico não mede isoladamente o rendimento real de cada combustível nesses intervalos.</p>
       <p class="note"><strong>Litros equiv. etanol.</strong> Litros do intervalo × [fração de etanol no tanque + fração de gasolina × teor de etanol da gasolina]. O teor de cada abastecimento de gasolina é o da coluna Etanol%; lançamentos de gasolina sem teor (importados ou anteriores) herdam o valor de \"Etanol na gasolina atual\".</p>
       <p class="note"><strong>Condição de uso.</strong> Congestionamento, aclives e ar-condicionado compõem o índice de condição (IC; ver Legendas). O consumo por condição e o consumo ajustado aparecem em Resultados atuais como estimativa e não alteram o consumo usado no cálculo principal.</p>
       <p class="note"><strong>Alertas de digitação.</strong> Consumo fora de 5–20 km/L (gasolina) ou 3–15 km/L (etanol), ou distância acima de capacidade do tanque × 20 km/L, pedem confirmação antes de salvar.</p>
+    </div>
+    <div class="panel" id="panel-referencia-mecanica">
+      <h2>Referência mecânica e alternância de combustíveis <small>informativo · não entra nos cálculos</small></h2>
+      <div class="mech-alert" id="box-alternancia-combustivel"></div>
+      <p class="note">As notas abaixo são apenas referências gerais para veículos flex e <strong>não substituem o plano oficial de manutenção do manual do fabricante</strong>. Os valores de peças e mão de obra são faixas ilustrativas de mercado no Brasil e não alteram nenhum cálculo de custo ou recomendação do aplicativo.</p>
+      <div class="table-wrap"><table><caption class="sr-only">Referência geral de componentes sensíveis ao combustível e faixas ilustrativas de custo</caption>
+        <thead><tr>
+          <th scope="col">Componente</th><th scope="col">Pontos de atenção gerais</th>
+          <th scope="col">Boas práticas e alternância</th><th scope="col">Faixa ilustrativa (peça + MO)</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Bomba de combustível</strong></td>
+            <td class="dim">A autonomia menor do etanol exige atenção ao nível do tanque; rodar frequentemente na reserva reduz o resfriamento do conjunto. Combustível fora de especificação (excesso de água/impurezas) acelera desgaste.</td>
+            <td class="dim">Evitar rodar na reserva e abastecer em postos de procedência confiável. Intercalar combustíveis conforme o manual do veículo ajuda a equilibrar lubrificação e limpeza.</td>
+            <td class="num">Refil R$ 220–450<span class="sub">Módulo R$ 650–1.400 (+ MO R$ 150–300)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Bicos injetores (jogo c/ 4)</strong></td>
+            <td class="dim">Combustíveis de baixa qualidade ou parados por longos períodos no tanque favorecem formação de depósitos e verniz nos injetores.</td>
+            <td class="dim">Priorizar combustível certificado (e aditivado quando indicado pelo fabricante) e realizar verificações apenas conforme sintoma ou plano oficial.</td>
+            <td class="num">Limpeza R$ 180–350<span class="sub">Jogo novo R$ 900–2.400 (+ MO R$ 200–400)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Velas e bobinas de ignição</strong></td>
+            <td class="dim">Desgaste natural das velas ou combustível adulterado pode gerar falhas de ignição e sobrecarga nas bobinas, especialmente em partidas a frio com etanol.</td>
+            <td class="dim">Seguir estritamente o intervalo de troca das velas previsto no manual. Ao alternar entre gasolina e etanol, aguarde a estabilização do reconhecimento da mistura pela central eletrônica (ECU) seguindo a orientação do manual.</td>
+            <td class="num">Velas R$ 160–480<span class="sub">Bobina R$ 220–550 un. (+ MO R$ 120–250)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Sonda lambda e catalisador</strong></td>
+            <td class="dim">Combustível adulterado ou trocas frequentes com meio tanque causam leitura ar/combustível imprecisa e envenenamento da cerâmica do catalisador.</td>
+            <td class="dim">Manter ignição e injeção revisadas conforme o manual e evitar trocas abruptas com combustível de procedência duvidosa.</td>
+            <td class="num">Sonda R$ 280–650<span class="sub">Catalisador R$ 1.200–3.200 (+ MO R$ 200–450)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Filtro de combustível</strong></td>
+            <td class="dim">Retém impurezas do tanque e pode saturar mais depressa após combustível contaminado ou troca de combustível em tanques com acúmulo antigo.</td>
+            <td class="dim">Substituir rigorosamente no prazo ou quilometragem definida no manual do veículo (antecipando em caso de uso severo previsto pelo fabricante).</td>
+            <td class="num">Peça R$ 35–90<span class="sub">+ MO R$ 50–100</span></td>
+          </tr>
+          <tr>
+            <td><strong>Óleo lubrificante do motor</strong></td>
+            <td class="dim">Trajetos muito curtos com o motor frio (uso severo) favorecem diluição e contaminação do óleo por condensação de umidade e combustível.</td>
+            <td class="dim">Seguir a especificação e o intervalo de troca para <em>uso severo</em> do manual do veículo quando a rotina envolver percursos curtos ou trânsito intenso.</td>
+            <td class="num">Troca R$ 250–450<span class="sub">Reparos internos variam conforme diagnóstico</span></td>
+          </tr>
+        </tbody>
+      </table></div>
+      <p class="note"><strong>Ressalva:</strong> valores estimados apenas como ordem de grandeza; variam significativamente por modelo do veículo, peças genuínas ou paralelas, região e mão de obra. Para intervalos de manutenção e orientações de alternância, prevalece sempre o manual do proprietário.</p>
     </div>
   </div>
 
@@ -3376,30 +3380,20 @@ function renderAutonomiaMecanica(usado){
   if(boxAlt){
     const seq = ordemCronologica(state.historico);
     if(!seq.length){
-      boxAlt.innerHTML = '<strong>Alternância preventiva:</strong> sem histórico ainda. Como referência prática para veículos flex, avalie intercalar 1 tanque de gasolina aditivada a cada 3–4 tanques de etanol (e evite rodar abaixo de 1/4 de tanque).';
+      boxAlt.innerHTML = '<strong>Sequência de abastecimentos:</strong> sem lançamentos no histórico ainda. Para critérios de alternância e intervalos de manutenção, siga o manual do fabricante do veículo.';
     } else {
-      let seguidosEtanol = 0, seguidosGasComum = 0, seguidosGas = 0;
+      let seguidosEtanol = 0, seguidosGas = 0;
       for(let i = seq.length - 1; i >= 0; i--){
-        const gr = grupoDe(seq[i].combustivel);
-        if(gr === 'etanol') seguidosEtanol++; else break;
-      }
-      for(let i = seq.length - 1; i >= 0; i--){
-        const gr = grupoDe(seq[i].combustivel);
-        if(gr === 'gasolina') seguidosGas++; else break;
+        if(grupoDe(seq[i].combustivel) === 'etanol') seguidosEtanol++; else break;
       }
       for(let i = seq.length - 1; i >= 0; i--){
-        if(seq[i].combustivel === 'gasolina_comum') seguidosGasComum++; else break;
+        if(grupoDe(seq[i].combustivel) === 'gasolina') seguidosGas++; else break;
       }
-      if(seguidosEtanol >= 4){
-        boxAlt.innerHTML = '<strong>Sugestão de alternância:</strong> os últimos <strong>'+seguidosEtanol+' abastecimentos</strong> foram de etanol. Considere intercalar 1 tanque de <strong>gasolina aditivada</strong> para melhorar a lubrificação da bomba/bicos e reduzir umidade no cárter (especialmente em trajetos curtos).';
-      } else if(seguidosGasComum >= 4){
-        boxAlt.innerHTML = '<strong>Sugestão de alternância:</strong> os últimos <strong>'+seguidosGasComum+' abastecimentos</strong> foram de gasolina comum. Considere 1 tanque de <strong>gasolina aditivada</strong> (limpeza de bicos) ou <strong>etanol</strong> (redução de depósitos na câmara de combustão), trocando com o tanque baixo.';
-      } else if(seguidosGas >= 6){
-        boxAlt.innerHTML = '<strong>Histórico recente:</strong> últimos <strong>'+seguidosGas+' abastecimentos</strong> com gasolina. Se o preço do etanol se aproximar do ponto de equilíbrio, intercalar 1 tanque ajuda na limpeza da câmara; mantenha o filtro de combustível em dia.';
-      } else {
-        const ult = FUEL_BY_KEY[seq[seq.length - 1].combustivel];
-        boxAlt.innerHTML = '<strong>Sequência equilibrada:</strong> último abastecimento com <strong>'+escapeHTML(ult ? ult.label : '')+'</strong> ('+seguidosEtanol+' de etanol / '+seguidosGas+' de gasolina em sequência). Continue evitando rodar na reserva (15% ou menos) para preservar a bomba.';
-      }
+      const ult = FUEL_BY_KEY[seq[seq.length - 1].combustivel];
+      const contagem = seguidosEtanol > 0
+        ? seguidosEtanol+' abastecimento(s) seguido(s) de etanol'
+        : seguidosGas+' abastecimento(s) seguido(s) de gasolina';
+      boxAlt.innerHTML = '<strong>Sequência recente no histórico:</strong> último registro com <strong>'+escapeHTML(ult ? ult.label : '')+'</strong> ('+contagem+'). Se optar por alternar combustíveis, siga as orientações de adaptação da ECU e os intervalos de manutenção do manual do proprietário.';
     }
   }
 }
