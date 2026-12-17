@@ -74,9 +74,11 @@ test('M8: ícones maskable com área de segurança presentes na raiz e no APK e 
   const man = JSON.parse(ler('manifest.json'));
   const maskable = man.icons.filter((i) => i.purpose === 'maskable').map((i) => i.src);
   assert.deepEqual(maskable.sort(), ['icon-maskable-192.png', 'icon-maskable-512.png']);
+  const gradle = ler('app/build.gradle');
+  assert.ok(gradle.includes('syncWebAssets'), 'task syncWebAssets ausente em app/build.gradle');
   for (const f of maskable) {
     assert.ok(fs.existsSync(path.join(ROOT, f)), `ausente na raiz: ${f}`);
-    assert.ok(fs.existsSync(path.join(ROOT, 'app/src/main/assets/www', f)), `ausente no APK: ${f}`);
+    assert.ok(gradle.includes(f), `ausente em syncWebAssets (app/build.gradle): ${f}`);
   }
   const sw = ler('service-worker.js');
   assert.ok(sw.includes("'./icon-maskable-512.png'"));
