@@ -8,7 +8,7 @@
 | | |
 |---|---|
 | **Autor** | Ricardo Coutinho Mello (GitHub: [KM20197](https://github.com/KM20197)) |
-| **Versão** | 1.2.2 (código interno: versionCode 7 / versionName 3.1.2) |
+| **Versão** | 1.3.0 (código interno: versionCode 8 / versionName 3.2.0) |
 | **Licença** | [MIT License](https://opensource.org/license/mit) |
 | **Repositório** | https://github.com/KM20197/Fuel |
 | **DOI** | 10.5281/zenodo.22918208 |
@@ -68,7 +68,7 @@ Ou use a Action **Android CI** do repositório (artefato `app-debug`).
            operacional de combustíveis a partir de histórico de abastecimentos,
            condições de uso e preços efetivos parametrizados},
   year = {2026},
-  version = {1.2.2},
+  version = {1.3.0},
   url = {https://github.com/KM20197/Fuel},
   note = {Licença MIT; DOI Zenodo em 10.5281/zenodo.22918208}
 }
